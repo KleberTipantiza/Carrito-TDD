@@ -122,3 +122,25 @@ describe('RF-05 validaciones', () => {
     expect(() => carrito.total(descuento)).toThrow('Descuento fuera de rango');
   });
 });
+
+describe('Ampliación de casos negativos y precisión', () => {
+  const base = { id: 1, nombre: 'Pan', precio: 2.5, cantidad: 1 };
+
+  it('rechaza un precio infinito', () => {
+    expect(() => new Carrito().agregar({ ...base, precio: Infinity })).toThrow('Precio inválido');
+  });
+
+  it('rechaza un precio NaN', () => {
+    expect(() => new Carrito().agregar({ ...base, precio: NaN })).toThrow('Precio inválido');
+  });
+
+  it('rechaza una cantidad en texto', () => {
+    expect(() => new Carrito().agregar({ ...base, cantidad: '2' })).toThrow('Cantidad inválida');
+  });
+
+  it('el total no arrastra errores de punto flotante', () => {
+    const carrito = new Carrito();
+    carrito.agregar({ id: 1, nombre: 'Chicle', precio: 0.1, cantidad: 3 });
+    expect(carrito.total()).toBe(0.3);
+  });
+});
