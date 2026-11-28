@@ -57,3 +57,68 @@ describe('RF-02 y RF-03 subtotal, total y descuento', () => {
     expect(carrito.total(100)).toBe(0);
   });
 });
+
+describe('RF-04 actualizar y eliminar', () => {
+  let carrito;
+
+  beforeEach(() => {
+    carrito = new Carrito();
+    carrito.agregar({ id: 1, nombre: 'Pan', precio: 2.5, cantidad: 2 });
+  });
+
+  it('CP-13: actualiza la cantidad de un producto existente', () => {
+    carrito.actualizarCantidad(1, 5);
+    expect(carrito.items[0].cantidad).toBe(5);
+  });
+
+  it('CP-14: elimina un producto existente', () => {
+    carrito.eliminar(1);
+    expect(carrito.items).toHaveLength(0);
+  });
+
+  it('CP-15: rechaza eliminar un ID inexistente', () => {
+    expect(() => carrito.eliminar(99)).toThrow('Producto no encontrado');
+  });
+
+  it('rechaza actualizar la cantidad de un ID inexistente', () => {
+    expect(() => carrito.actualizarCantidad(99, 3)).toThrow('Producto no encontrado');
+  });
+
+  it('CP-16: rechaza actualizar a una cantidad negativa', () => {
+    expect(() => carrito.actualizarCantidad(1, -2)).toThrow('Cantidad inválida');
+  });
+
+  it('rechaza calcular el subtotal de un ID inexistente', () => {
+    expect(() => carrito.subtotal(99)).toThrow('Producto no encontrado');
+  });
+});
+
+describe('RF-05 validaciones', () => {
+  const base = { id: 1, nombre: 'Pan', precio: 2.5, cantidad: 1 };
+  let carrito;
+
+  beforeEach(() => {
+    carrito = new Carrito();
+  });
+
+  it('CP-17: rechaza un precio negativo', () => {
+    expect(() => carrito.agregar({ ...base, precio: -1 })).toThrow('Precio inválido');
+  });
+
+  it('CP-03: acepta un precio 0', () => {
+    carrito.agregar({ ...base, precio: 0 });
+    expect(carrito.items).toHaveLength(1);
+  });
+
+  it('rechaza un precio que no es número', () => {
+    expect(() => carrito.agregar({ ...base, precio: 'abc' })).toThrow('Precio inválido');
+  });
+
+  it.each([0, -2, 1.5, NaN])('CP-04/18/19: rechaza la cantidad inválida %s', (cantidad) => {
+    expect(() => carrito.agregar({ ...base, cantidad })).toThrow('Cantidad inválida');
+  });
+
+  it.each([-1, 101, NaN, '10'])('CP-11/12/20: rechaza el descuento fuera de rango %s', (descuento) => {
+    expect(() => carrito.total(descuento)).toThrow('Descuento fuera de rango');
+  });
+});
