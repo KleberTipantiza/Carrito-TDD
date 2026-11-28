@@ -1,3 +1,21 @@
+const validarPrecio = (precio) => {
+  if (typeof precio !== 'number' || Number.isNaN(precio) || precio < 0) {
+    throw new Error('Precio inválido');
+  }
+};
+
+const validarCantidad = (cantidad) => {
+  if (!Number.isInteger(cantidad) || cantidad <= 0) {
+    throw new Error('Cantidad inválida');
+  }
+};
+
+const validarDescuento = (descuento) => {
+  if (typeof descuento !== 'number' || Number.isNaN(descuento) || descuento < 0 || descuento > 100) {
+    throw new Error('Descuento fuera de rango');
+  }
+};
+
 const calcularSubtotal = (item) => item.precio * item.cantidad;
 
 export class Carrito {
@@ -6,12 +24,8 @@ export class Carrito {
   }
 
   agregar(producto) {
-    if (typeof producto.precio !== 'number' || Number.isNaN(producto.precio) || producto.precio < 0) {
-      throw new Error('Precio inválido');
-    }
-    if (!Number.isInteger(producto.cantidad) || producto.cantidad <= 0) {
-      throw new Error('Cantidad inválida');
-    }
+    validarPrecio(producto.precio);
+    validarCantidad(producto.cantidad);
     const existente = this.#encontrar(producto.id);
     if (existente) {
       existente.cantidad += producto.cantidad;
@@ -21,40 +35,34 @@ export class Carrito {
   }
 
   actualizarCantidad(id, cantidad) {
-    if (!Number.isInteger(cantidad) || cantidad <= 0) {
-      throw new Error('Cantidad inválida');
-    }
-    const item = this.#encontrar(id);
-    if (!item) {
-      throw new Error('Producto no encontrado');
-    }
-    item.cantidad = cantidad;
+    validarCantidad(cantidad);
+    this.#obtener(id).cantidad = cantidad;
   }
 
   eliminar(id) {
-    if (!this.#encontrar(id)) {
-      throw new Error('Producto no encontrado');
-    }
+    this.#obtener(id);
     this.items = this.items.filter(i => i.id !== id);
   }
 
   subtotal(id) {
-    const item = this.#encontrar(id);
-    if (!item) {
-      throw new Error('Producto no encontrado');
-    }
-    return calcularSubtotal(item);
+    return calcularSubtotal(this.#obtener(id));
   }
 
   total(descuento = 0) {
-    if (typeof descuento !== 'number' || Number.isNaN(descuento) || descuento < 0 || descuento > 100) {
-      throw new Error('Descuento fuera de rango');
-    }
+    validarDescuento(descuento);
     const bruto = this.items.reduce((acc, i) => acc + calcularSubtotal(i), 0);
     return bruto * (1 - descuento / 100);
   }
 
   #encontrar(id) {
     return this.items.find(i => i.id === id);
+  }
+
+  #obtener(id) {
+    const item = this.#encontrar(id);
+    if (!item) {
+      throw new Error('Producto no encontrado');
+    }
+    return item;
   }
 }
