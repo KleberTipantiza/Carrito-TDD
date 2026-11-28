@@ -23,3 +23,37 @@ describe('RF-01 agregar productos', () => {
     expect(carrito.items[0].cantidad).toBe(3);
   });
 });
+
+describe('RF-02 y RF-03 subtotal, total y descuento', () => {
+  let carrito;
+
+  beforeEach(() => {
+    carrito = new Carrito();
+    carrito.agregar({ id: 1, nombre: 'Pan', precio: 2.5, cantidad: 2 });
+    carrito.agregar({ id: 2, nombre: 'Leche', precio: 1, cantidad: 3 });
+  });
+
+  it('CP-05: calcula el subtotal de un ítem', () => {
+    expect(carrito.subtotal(1)).toBe(5);
+  });
+
+  it('CP-06: calcula el total de varios productos', () => {
+    expect(carrito.total()).toBe(8);
+  });
+
+  it('CP-07: el total de un carrito vacío es 0', () => {
+    expect(new Carrito().total()).toBe(0);
+  });
+
+  it('CP-08: aplica un descuento del 10 %', () => {
+    expect(carrito.total(10)).toBeCloseTo(7.2);
+  });
+
+  it('CP-09: un descuento de 0 % no cambia el total', () => {
+    expect(carrito.total(0)).toBe(8);
+  });
+
+  it('CP-10: un descuento de 100 % deja el total en 0', () => {
+    expect(carrito.total(100)).toBe(0);
+  });
+});
