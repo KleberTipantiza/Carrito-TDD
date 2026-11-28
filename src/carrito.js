@@ -1,3 +1,5 @@
+const calcularSubtotal = (item) => item.precio * item.cantidad;
+
 export class Carrito {
   constructor() {
     this.items = [];
@@ -13,12 +15,11 @@ export class Carrito {
   }
 
   subtotal(id) {
-    const item = this.#encontrar(id);
-    return item.precio * item.cantidad;
+    return calcularSubtotal(this.#encontrar(id));
   }
 
   total(descuento = 0) {
-    const bruto = this.items.reduce((acc, i) => acc + i.precio * i.cantidad, 0);
+    const bruto = this.items.reduce((acc, i) => acc + calcularSubtotal(i), 0);
     return bruto * (1 - descuento / 100);
   }
 
