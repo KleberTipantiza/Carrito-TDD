@@ -1,5 +1,5 @@
 const validarPrecio = (precio) => {
-  if (typeof precio !== 'number' || Number.isNaN(precio) || precio < 0) {
+  if (!Number.isFinite(precio) || precio < 0) {
     throw new Error('Precio inválido');
   }
 };
@@ -51,7 +51,7 @@ export class Carrito {
   total(descuento = 0) {
     validarDescuento(descuento);
     const bruto = this.items.reduce((acc, i) => acc + calcularSubtotal(i), 0);
-    return bruto * (1 - descuento / 100);
+        return Math.round(bruto * (1 - descuento / 100) * 100) / 100;
   }
 
   #encontrar(id) {
