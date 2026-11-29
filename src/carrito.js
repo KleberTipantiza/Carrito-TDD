@@ -11,10 +11,13 @@ const validarCantidad = (cantidad) => {
 };
 
 const validarDescuento = (descuento) => {
-  if (typeof descuento !== 'number' || Number.isNaN(descuento) || descuento < 0 || descuento > 100) {
+  if (!Number.isFinite(descuento) || descuento < 0 || descuento > 100) {
     throw new Error('Descuento fuera de rango');
   }
 };
+
+const redondear = (valor) => Math.round(valor * 100) / 100;
+const aplicarDescuento = (monto, descuento) => redondear(monto * (1 - descuento / 100));
 
 const calcularSubtotal = (item) => item.precio * item.cantidad;
 
@@ -51,7 +54,7 @@ export class Carrito {
   total(descuento = 0) {
     validarDescuento(descuento);
     const bruto = this.items.reduce((acc, i) => acc + calcularSubtotal(i), 0);
-        return Math.round(bruto * (1 - descuento / 100) * 100) / 100;
+        return aplicarDescuento(bruto, descuento);
   }
 
   #encontrar(id) {
